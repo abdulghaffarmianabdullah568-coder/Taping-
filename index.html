@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tapping Game</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <style>
+    body {
+      margin:0; font-family:sans-serif; 
+      background:linear-gradient(135deg,#4f46e5,#9333ea);
+      color:white; text-align:center;
+    }
+    header, footer {
+      background:#00000055; padding:10px; 
+    }
+    #gameArea {
+      margin:20px auto; padding:20px;
+      max-width:400px; background:#ffffff22; border-radius:12px;
+    }
+    .letter {
+      font-size:48px; font-weight:bold;
+      margin:20px; display:inline-block;
+    }
+    .wrong { color:red; animation:flash 0.3s; }
+    @keyframes flash { from{opacity:1;} to{opacity:0.2;} }
+    .btn { padding:10px 20px; background:#2563eb; color:#fff; border:none; border-radius:8px; }
+    #adsTop,#adsBottom { margin:10px 0; background:#fff; color:#000; padding:5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Typing Game</h2>
+  </header>
+
+  <div id="adsTop">
+    <!-- Top Ad -->
+    <script async src="//pl27497601.profitableratecpm.com/ccc530734249c3c96d7ce3436b1ddb79/invoke.js"></script>
+    <div id="container-ccc530734249c3c96d7ce3436b1ddb79"></div>
+  </div>
+
+  <div id="gameArea">
+    <h3>Level: <span id="level">1</span></h3>
+    <div class="letter" id="currentLetter">Press Start</div>
+    <button class="btn" id="startBtn">Start</button>
+    <p>Coins: <span id="coins">0</span> | Rupees: <span id="rupees">0</span></p>
+    <button class="btn" id="withdrawBtn">Withdraw</button><br><br>
+    <input type="file" id="musicUpload" accept="audio/*" />
+    <audio id="bgMusic" controls loop hidden></audio>
+  </div>
+
+  <div id="adsBottom">
+    <!-- Bottom Ad -->
+    <script async src="//pl27497601.profitableratecpm.com/ccc530734249c3c96d7ce3436b1ddb79/invoke.js"></script>
+    <div id="container-ccc530734249c3c96d7ce3436b1ddb79"></div>
+  </div>
+
+  <footer>© My Typing Game</footer>
+
+  <audio id="beep" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  let currentIndex=0, coins=0, rupees=0, level=1;
+
+  // Load saved balance
+  if(localStorage.getItem("coins")) coins=parseInt(localStorage.getItem("coins"));
+  if(localStorage.getItem("rupees")) rupees=parseInt(localStorage.getItem("rupees"));
+  document.getElementById("coins").innerText=coins;
+  document.getElementById("rupees").innerText=rupees;
+
+  const currentLetterEl=document.getElementById("currentLetter");
+  const beep=document.getElementById("beep");
+
+  function newLetter(){
+    currentIndex=Math.floor(Math.random()*letters.length);
+    currentLetterEl.textContent=letters[currentIndex];
+    currentLetterEl.classList.remove("wrong");
+  }
+
+  document.getElementById("startBtn").addEventListener("click",()=>{
+    newLetter();
+  });
+
+  document.addEventListener("keydown",(e)=>{
+    if(!currentLetterEl.textContent || currentLetterEl.textContent==="Press Start") return;
+    if(e.key.toUpperCase()===currentLetterEl.textContent){
+      coins+=2;
+      if(coins>=100){ rupees+=1; coins-=100; }
+      if(rupees>=300){ alert("You can withdraw via JazzCash!"); }
+      localStorage.setItem("coins",coins);
+      localStorage.setItem("rupees",rupees);
+      document.getElementById("coins").innerText=coins;
+      document.getElementById("rupees").innerText=rupees;
+      newLetter();
+    } else {
+      currentLetterEl.classList.add("wrong");
+      beep.play();
+    }
+  });
+
+  document.getElementById("withdrawBtn").addEventListener("click",()=>{
+    if(rupees>=300){
+      rupees-=300;
+      alert("Withdraw successful to JazzCash!");
+      localStorage.setItem("rupees",rupees);
+      document.getElementById("rupees").innerText=rupees;
+    } else {
+      alert("Not enough balance!");
+    }
+  });
+
+  // Music upload
+  document.getElementById("musicUpload").addEventListener("change",function(e){
+    const file=e.target.files[0];
+    if(file){
+      const url=URL.createObjectURL(file);
+      const bgMusic=document.getElementById("bgMusic");
+      bgMusic.src=url;
+      bgMusic.hidden=false;
+      bgMusic.play();
+    }
+  });
+
+  // -------- Inline Service Worker Registration --------
+  const swCode = `
+    self.addEventListener("install",e=>{
+      e.waitUntil(
+        caches.open("typing-game").then(cache=>{
+          return cache.addAll(["./"]);
+        })
+      );
+    });
+    self.addEventListener("fetch",e=>{
+      e.respondWith(
+        caches.match(e.request).then(res=>{
+          return res || fetch(e.request);
+        })
+      );
+    });
+  `;
+  const blob = new Blob([swCode],{type:"application/javascript"});
+  const swURL = URL.createObjectURL(blob);
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register(swURL);
+  }
+</script>
+
+<!-- Inline manifest -->
+<script type="application/manifest+json">
+{
+  "name": "Typing Game",
+  "short_name": "TypingGame",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#4f46e5",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABMklEQVRYR+2WMQ6CQBBF3yKpApUIUgkUgkoQgoYlLgNRlUgFwgkUgkoQgoeErj3YMh2bnz/n1rcm0zJN7yX4Do84GnDcIpMbYA+0SS4A6UqZ6vKuBLuG4+6L3DLeD9MX4YA3F6xxzANSeK6AxDz6R5WQx6CUgeqN4jUZpXAGwRkAgk0g2gDNGrFAmJ+qDYYcc4x5LhgIVkghmXfAr2uRMYgPciQ4smP1rUAMUsxWQgV9eK1ESDbtms1F25HRUrLJS/g7Fc39mvP+nwG8ZmcfDXbO6QAAAAASUVORK5CYII=",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
+</script>
+</body>
+</html>
